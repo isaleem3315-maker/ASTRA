@@ -1,0 +1,55 @@
+<!doctype html><meta charset=utf-8><style>
+*{box-sizing:border-box;margin:0;user-select:none}
+:root{--bg:#0d0e1a;--p:#8b7bff;--c:#38e1ff;--t:#e8e9ff;--m:#8d90b5}
+body{background:var(--bg);color:var(--t);font:13px "Segoe UI Variable","Segoe UI",sans-serif;height:88px;overflow:hidden}
+#tabs{display:flex;gap:4px;padding:6px 8px 0;height:38px;align-items:flex-end}
+.tab{flex:0 1 200px;min-width:60px;height:32px;display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:10px 10px 0 0;color:var(--m);cursor:pointer;transition:background .2s,color .2s,transform .2s;animation:in .25s cubic-bezier(.2,.9,.3,1.2)}
+.tab:hover{background:#171a2e;color:var(--t)}
+.tab.on{background:#1b1e38;color:var(--t);box-shadow:inset 0 2px 0 var(--p)}
+.tab b{width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--c));font-size:9px;display:grid;place-items:center;color:#0d0e1a;flex:none}
+.tab.ld b{animation:spin 1s linear infinite;border-radius:40%}
+.tab span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.x{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;opacity:0;transition:.15s}
+.tab:hover .x,.tab.on .x{opacity:.7}.x:hover{background:#ffffff22;opacity:1}
+#plus{width:28px;height:28px;margin-bottom:2px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--m);font-size:18px;transition:.2s}
+#plus:hover{background:#1b1e38;color:var(--c);transform:rotate(90deg)}
+#bar{display:flex;gap:6px;align-items:center;padding:0 10px;height:50px;background:#1b1e38;position:relative}
+.b{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--t);font-size:16px;transition:.18s}
+.b:hover{background:#ffffff1a;transform:scale(1.1)}.b:active{transform:scale(.9)}
+#a{flex:1;height:34px;border:0;outline:0;border-radius:17px;padding:0 16px;background:#0d0e1a;color:var(--t);font:inherit;user-select:text;transition:box-shadow .2s,background .2s}
+#a:focus{box-shadow:0 0 0 2px var(--p),0 0 18px #8b7bff55;background:#12132480}
+#pg{position:absolute;left:0;bottom:0;height:2px;width:0;background:linear-gradient(90deg,var(--p),var(--c))}
+#pg.on{animation:pg 1.2s ease-in-out infinite}
+@keyframes pg{0%{left:0;width:0}50%{left:20%;width:60%}100%{left:100%;width:0}}
+@keyframes in{from{opacity:0;transform:translateY(10px) scale(.9)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+<div id=tabs></div>
+<div id=bar><div class=b onclick="s('back')">&#8592;</div><div class=b onclick="s('fwd')">&#8594;</div><div class=b onclick="s('reload')">&#8635;</div><div class=b onclick="s('home')">&#8962;</div>
+<input id=a placeholder="Search or enter address" spellcheck=false><div id=pg></div></div>
+<script>
+const s=m=>window.ipc.postMessage(m),T=document.getElementById('tabs'),A=document.getElementById('a'),P=document.getElementById('pg');
+let seen=new Set();
+function host(u){try{return new URL(u).hostname.replace('www.','')}catch(e){return ''}}
+function setState(st,f){
+ T.innerHTML='';
+ for(const t of st.tabs){
+  const d=document.createElement('div');d.className='tab'+(t.id==st.active?' on':'')+(t.loading?' ld':'');
+  if(seen.has(t.id))d.style.animation='none';seen.add(t.id);
+  d.innerHTML='<b>'+((host(t.url)||t.title||'A')[0]||'A').toUpperCase()+'</b><span></span><div class=x>&#10005;</div>';
+  d.querySelector('span').textContent=t.title;
+  d.onclick=()=>s('switch:'+t.id);
+  d.querySelector('.x').onclick=e=>{e.stopPropagation();s('close:'+t.id)};
+  T.appendChild(d);
+ }
+ const p=document.createElement('div');p.id='plus';p.textContent='+';p.onclick=()=>s('new');T.appendChild(p);
+ const a=st.tabs.find(t=>t.id==st.active);
+ P.className=a&&a.loading?'on':'';
+ if(document.activeElement!==A||f)A.value=a?a.url:'';
+ if(f){A.focus();A.select()}
+}
+A.onkeydown=e=>{if(e.key=='Enter'&&A.value.trim()){s('go:'+A.value);A.blur()}};
+A.onfocus=()=>A.select();
+onkeydown=e=>{if(e.ctrlKey&&e.key=='t'){e.preventDefault();s('new')}if(e.ctrlKey&&e.key=='l'){e.preventDefault();A.focus()}};
+s('ready');
+</script>

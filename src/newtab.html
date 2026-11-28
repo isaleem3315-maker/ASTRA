@@ -1,0 +1,20 @@
+<!doctype html><meta charset=utf-8><title>New Tab</title><style>
+*{box-sizing:border-box;margin:0}
+body{height:100vh;display:grid;place-items:center;background:#0d0e1a;color:#e8e9ff;font:15px "Segoe UI",sans-serif;overflow:hidden}
+.o{position:fixed;width:50vmax;height:50vmax;border-radius:50%;filter:blur(90px);opacity:.35;animation:f 14s ease-in-out infinite alternate}
+.o:nth-child(1){background:#8b7bff;left:-10vmax;top:-10vmax}.o:nth-child(2){background:#38e1ff;right:-15vmax;bottom:-15vmax;animation-delay:-7s}
+@keyframes f{to{transform:translate(8vmax,6vmax) scale(1.2)}}
+main{position:relative;text-align:center;animation:u .8s cubic-bezier(.2,.9,.3,1)}
+@keyframes u{from{opacity:0;transform:translateY(24px)}}
+h1{font-size:72px;font-weight:200;letter-spacing:.25em;padding-left:.25em;background:linear-gradient(90deg,#8b7bff,#38e1ff,#8b7bff);background-size:200%;-webkit-background-clip:text;color:transparent;animation:s 6s linear infinite}
+@keyframes s{to{background-position:200%}}
+input{width:min(560px,80vw);height:52px;margin:30px 0;border-radius:26px;border:1px solid #ffffff22;background:#ffffff10;backdrop-filter:blur(12px);color:inherit;padding:0 24px;font-size:16px;outline:0;transition:.25s}
+input:focus{width:min(640px,86vw);border-color:#8b7bff;box-shadow:0 0 30px #8b7bff55}
+.g{display:flex;gap:16px;justify-content:center}
+a{width:96px;padding:16px 0;border-radius:18px;background:#ffffff0d;color:#e8e9ff;text-decoration:none;font-size:13px;transition:.25s}
+a:hover{background:#ffffff1f;transform:translateY(-6px)}a b{display:block;font-size:24px;margin-bottom:6px;color:#38e1ff}
+</style><div class=o></div><div class=o></div>
+<main><h1>ASTRA</h1><input id=q placeholder="Search the web or type a URL" autofocus>
+<div class=g><a href="https://www.youtube.com"><b>&#9654;</b>YouTube</a><a href="https://github.com"><b>&#9670;</b>GitHub</a><a href="https://wikipedia.org"><b>W</b>Wikipedia</a><a href="https://www.reddit.com"><b>&#9679;</b>Reddit</a></div></main>
+<script>q.onkeydown=e=>{if(e.key!='Enter'||!q.value.trim())return;let v=q.value.trim();
+location.href=/^https?:\/\//.test(v)?v:(!/\s/.test(v)&&v.includes('.'))?'https://'+v:'https://duckduckgo.com/?q='+encodeURIComponent(v)}</script>

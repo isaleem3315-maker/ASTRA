@@ -1,0 +1,18 @@
+[package]
+name = "astra"
+version = "1.0.0"
+edition = "2021"
+
+[dependencies]
+tao = "0.30"
+wry = "0.47"
+serde_json = "1"
+
+[build-dependencies]
+winres = "0.1"
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true
+panic = "abort"
